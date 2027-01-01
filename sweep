@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# Settings
+code=~/code/sweep_practice
+old_name="run1"
+old_tmax=$(grep "tmax =" ~/code/sweep_practice/ember.f90 | cut -d '=' -f 2 |tr -d ' ' | sed "s/d0//")
+
+read -p  "Name this run ["$old_name"]: " name
+name=${name:-$old_name}
+
+read -p  "tmax ["$old_tmax"]: " new_tmax
+new_tmax=${new_tmax:-$old_tmax}
+
+run=~/sweeps/"$name"
+
+old_wind=$(grep "wind =" ~/code/sweep_practice/ember.f90 | cut -d '=' -f 2 | tr -d ' ' | sed "s/d0//")
+
+read -p "wind [$old_wind]: " new_wind
+new_wind=${new_wind:-$old_wind}
+
+
+# 1. Make the run's folder
+mkdir -p "$run"
+
+# 2. Copy the code into it
+cp "$code/ember.f90" "$run"
+
+# 3. Go into the run's folder
+cd "$run"
+
+# 4. Change tmax in the copy
+sed -i "s/tmax = .*/tmax = ${new_tmax}d0/" ember.f90
+sed -i "s/wind = .*/wind = ${new_wind}d0/" ember.f90
+
+# 5. Compile
+gfortran ember.f90 -o ember
+
+# 6. Run, and save the output in log.txt
+./ember > log.txt
+
+# 7. Show the result
+echo "Run: $name, tmax = $new_tmax, wind = $new_wind"
+cat log.txt
